@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+if [ $# -eq 0 ]; then
+    echo "Usage: $0 [semester_name] [Optional: course_name1 course_name2] ..."
+    exit 1
+fi
+
+semester=$1
+mkdir -p "$semester" 
+echo "Created semester directory: $semester"
+
+created_folders=()
+
+# skip first argument
+shift
+
+# if no folders were provided load defaults
+if [ $# -eq 0 ]; then
+    set -- "comp140" "comp182" "math212" "projects"
+fi
+
+for course in "$@"; do
+    if mkdir -p "$semester/$course"; then
+        created_folders+=("$course")
+    fi
+done
+
+echo -n "Created course directories: "
+total=${#created_folders[@]}
+i=1
+
+for item in "${created_folders[@]}"; do
+    if [ $i -eq $total ]; then
+        echo "$item"
+    else
+        echo -n "$item, "
+    fi
+    ((i++))
+done
+
+
+current_date=$(date +"%Y-%m-%d")
+
+echo "# $semester" > $semester/README.md
+echo "Created on $current_date" >> $semester/README.md
+echo -e "\n## Course Descriptions" >> $semester/README.md
+
+echo "Created README.md"
+
+
